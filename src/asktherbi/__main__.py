@@ -1,0 +1,134 @@
+"""Command line: python -m asktherbi {fetch,load,stats,search,bench}"""
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+import time
+from pathlib import Path
+
+from . import db
+from .models import read_jsonl, write_jsonl
+
+RAW = Path("data/raw/circulars.jsonl")
+SAMPLE = Path("data/sample/circulars.sample.jsonl")
+
+
+def cmd_fetch(args) -> None:
+    from .fetch import PoliteClient, fetch_rbi, fetch_sebi
+
+    client = PoliteClient(Path("data/cache"), delay=args.delay)
+    docs = fetch_rbi(client, args.rbi_count) + fetch_sebi(client, args.sebi_count)
+    n = write_jsonl(RAW, docs)
+    print(json.dumps({"written": n, "to": str(RAW), "requests_made": client.requests_made}))
+
+
+def _embedder(name: str):
+    from .embed import FastEmbedder, HashEmbedder
+
+    return HashEmbedder() if name == "hash" else FastEmbedder()
+
+
+def cmd_load(args) -> None:
+    path = Path(args.file) if args.file else (RAW if RAW.exists() else SAMPLE)
+    embedder = _embedder(args.embedder)
+    with db.connect() as conn:
+        db.create_schema(conn, embedder.dim)
+        t = time.perf_counter()
+        stats = db.load_circulars(conn, read_jsonl(path), embedder)
+        stats["seconds"] = round(time.perf_counter() - t, 1)
+        stats["file"] = str(path)
+        stats["totals"] = db.counts(conn)
+    print(json.dumps(stats, indent=2))
+
+
+def cmd_stats(args) -> None:
+    with db.connect() as conn:
+        print(json.dumps(db.counts(conn), indent=2))
+
+
+def cmd_search(args) -> None:
+    embedder = _embedder(args.embedder)
+    with db.connect() as conn:
+        for hit in db.vector_search(conn, embedder.embed_query(args.query), args.k, args.source):
+            print(f"{hit['similarity']:.3f}  [{hit['source']} {hit['ref_no']} {hit['issued_on']}] {hit['title']}")
+            print("       " + hit["text"][:220].replace("\n", " "))
+            print("       " + hit["url"])
+
+
+def cmd_bench(args) -> None:
+    """Known-item check: search for each circular by its own title.
+
+    A sanity check that loading and the index work, not a quality score: the
+    title is part of what was embedded, so this is the easy case. The real
+    50-question test set is part 4.
+    """
+    embedder = _embedder(args.embedder)
+    with db.connect() as conn:
+        docs = conn.execute("SELECT id, title FROM documents ORDER BY id").fetchall()
+        hit1 = hit5 = 0
+        embed_ms, sql_ms = [], []
+        for doc_id, title in docs:
+            t0 = time.perf_counter()
+            q = embedder.embed_query(title)
+            t1 = time.perf_counter()
+            hits = db.vector_search(conn, q, 5)
+            t2 = time.perf_counter()
+            embed_ms.append((t1 - t0) * 1000)
+            sql_ms.append((t2 - t1) * 1000)
+            ids = [h["doc_id"] for h in hits]
+            hit1 += ids[:1] == [doc_id]
+            hit5 += doc_id in ids
+        n = len(docs)
+        words = conn.execute(
+            "SELECT round(avg(n_words)), max(n_words) FROM chunks"
+        ).fetchone()
+        out = {
+            "queries": n,
+            "own_circular_top1": round(hit1 / n, 3),
+            "own_circular_top5": round(hit5 / n, 3),
+            "embed_query_ms_p50": round(statistics.median(embed_ms), 1),
+            "vector_search_ms_p50": round(statistics.median(sql_ms), 1),
+            "vector_search_ms_p95": round(sorted(sql_ms)[int(0.95 * (n - 1))], 1),
+            "chunk_words_avg": int(words[0]),
+            "chunk_words_max": int(words[1]),
+            "totals": db.counts(conn),
+        }
+    print(json.dumps(out, indent=2))
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def main(argv=None) -> None:
+    p = argparse.ArgumentParser(prog="asktherbi")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    f = sub.add_parser("fetch", help="download recent circulars to data/raw/")
+    f.add_argument("--rbi-count", type=int, default=150, help="how many RBI ids to try, newest first")
+    f.add_argument("--sebi-count", type=int, default=25, help="how many SEBI circulars, newest first")
+    f.add_argument("--delay", type=float, default=2.0, help="seconds between requests")
+    f.set_defaults(func=cmd_fetch)
+
+    for name, func in (("load", cmd_load), ("stats", cmd_stats), ("search", cmd_search), ("bench", cmd_bench)):
+        s = sub.add_parser(name)
+        s.set_defaults(func=func)
+        if name != "stats":
+            s.add_argument("--embedder", choices=["bge", "hash"], default="bge")
+        if name == "load":
+            s.add_argument("--file", help="JSONL of circulars (default: data/raw, else the sample)")
+        if name == "search":
+            s.add_argument("query")
+            s.add_argument("-k", type=int, default=5)
+            s.add_argument("--source", choices=["RBI", "SEBI"])
+        if name == "bench":
+            s.add_argument("--out", help="also write the numbers to this JSON file")
+
+    args = p.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()
