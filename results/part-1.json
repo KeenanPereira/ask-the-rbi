@@ -1,0 +1,28 @@
+{
+  "queries": 174,
+  "own_circular_top1": 0.833,
+  "own_circular_top5": 0.943,
+  "embed_query_ms_p50": 9.2,
+  "vector_search_ms_p50": 1.8,
+  "vector_search_ms_p95": 2.4,
+  "chunk_words_avg": 174,
+  "chunk_words_max": 210,
+  "totals": {
+    "documents": 174,
+    "chunks": 1786,
+    "by_source": {
+      "RBI": {
+        "documents": 150,
+        "chunks": 1552,
+        "from": "2026-07-30",
+        "to": "2026-12-15"
+      },
+      "SEBI": {
+        "documents": 24,
+        "chunks": 234,
+        "from": "2026-10-23",
+        "to": "2026-12-18"
+      }
+    }
+  }
+}
