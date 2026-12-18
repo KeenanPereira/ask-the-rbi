@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/fastembed_cache
+          key: fastembed-bge-small-en-v1.5
+      - run: pip install -e ".[dev]"
+      - run: pytest -v
+        env:
+          FASTEMBED_CACHE_PATH: ${{ runner.temp }}/fastembed_cache
+      - name: Load the sample circulars and search them
+        env:
+          FASTEMBED_CACHE_PATH: ${{ runner.temp }}/fastembed_cache
+        run: |
+          python -m asktherbi load --file data/sample/circulars.sample.jsonl
+          python -m asktherbi bench
