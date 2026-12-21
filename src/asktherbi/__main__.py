@@ -1,4 +1,4 @@
-"""Command line: python -m asktherbi {fetch,load,stats,search,bench}"""
+"""Command line: python -m asktherbi {fetch,load,stats,search,bench,eval}"""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import db
+from . import db, evaluate, search
 from .models import read_jsonl, write_jsonl
 
 RAW = Path("data/raw/circulars.jsonl")
@@ -48,13 +48,92 @@ def cmd_stats(args) -> None:
         print(json.dumps(db.counts(conn), indent=2))
 
 
+def _reranker(name: str):
+    from .rerank import CrossEncoderReranker, OverlapReranker
+
+    return OverlapReranker() if name == "overlap" else CrossEncoderReranker()
+
+
 def cmd_search(args) -> None:
     embedder = _embedder(args.embedder)
+    reranker = _reranker(args.reranker) if args.mode == "rerank" else None
     with db.connect() as conn:
-        for hit in db.vector_search(conn, embedder.embed_query(args.query), args.k, args.source):
-            print(f"{hit['similarity']:.3f}  [{hit['source']} {hit['ref_no']} {hit['issued_on']}] {hit['title']}")
+        hits = search.search(conn, args.query, embedder, reranker, args.mode, args.k, args.source, args.pool)
+        for hit in hits:
+            print(f"{hit['score']:.3f}  [{hit['source']} {hit['ref_no']} {hit['issued_on']}] {hit['title']}")
             print("       " + hit["text"][:220].replace("\n", " "))
             print("       " + hit["url"])
+
+
+def cmd_eval(args) -> None:
+    """Score keyword, vector, hybrid and rerank on three sets of queries.
+
+    questions  hand-written questions, each with the circular(s) that answer it
+    ref_no     the regulator's reference number typed in as the query
+    title      each circular's own title (the part 1 sanity check, kept to compare)
+    """
+    embedder = _embedder(args.embedder)
+    reranker = _reranker(args.reranker)
+    with db.connect() as conn:
+        docs = conn.execute("SELECT id, title, ref_no FROM documents ORDER BY id").fetchall()
+        sets = {"questions": evaluate.read_questions(Path(args.questions))}
+        if not args.questions_only:
+            sets["ref_no"] = [
+                {"id": d, "question": ref, "expect": [d]} for d, _, ref in docs if ref
+            ]
+            sets["title"] = [{"id": d, "question": title, "expect": [d]} for d, title, _ in docs]
+        out = {
+            "embedder": getattr(embedder, "model_name", type(embedder).__name__),
+            "reranker": getattr(reranker, "model_name", type(reranker).__name__),
+            "pool": args.pool,
+            "rrf_k": search.RRF_K,
+            "scored_on": f"top {evaluate.DEPTH} passages, by circular",
+            "totals": db.counts(conn),
+            "sets": {},
+        }
+        for name, qs in sets.items():
+            out["sets"][name] = {}
+            for mode in search.MODES:
+                fn = lambda text, mode=mode: search.search(
+                    conn, text, embedder, reranker, mode, evaluate.DEPTH, None, args.pool
+                )
+                res = evaluate.run(qs, fn)
+                if name != "questions":
+                    res.pop("missed_top5")
+                out["sets"][name][mode] = res
+                print(name, mode, {k: res[k] for k in ("n", "hit_at_1", "hit_at_5", "mrr_at_10", "ms_p50")},
+                      file=sys.stderr, flush=True)
+        qs = sets["questions"]
+        # Is the right circular among the candidates handed to the reranker at all?
+        firsts = {
+            "keyword": lambda t: search.keyword_search(conn, t, args.pool),
+            "vector": lambda t: search.vector_search(conn, embedder.embed_query(t), args.pool),
+            "hybrid": lambda t: search.hybrid_search(conn, t, embedder.embed_query(t), args.pool, None, args.pool),
+        }
+        out["right_circular_in_candidates"] = {}
+        for mode, fn in firsts.items():
+            found = sum(
+                evaluate.first_hit_rank([h["doc_id"] for h in fn(q["question"])], q["expect"]) is not None
+                for q in qs
+            )
+            out["right_circular_in_candidates"][mode] = round(found / len(qs), 3)
+        # The same reranker fed by vector search alone: what does the keyword half add?
+        res = evaluate.run(qs, lambda t: search.rerank(t, firsts["vector"](t), reranker, evaluate.DEPTH))
+        out["rerank_vector_candidates_only"] = {k: res[k] for k in ("hit_at_1", "hit_at_5", "mrr_at_10", "missed_top5")}
+        # how many candidates to rerank: quality against time, on the questions
+        out["rerank_pool_sizes"] = {}
+        for pool in args.pools:
+            fn = lambda text, pool=pool: search.search(
+                conn, text, embedder, reranker, "rerank", evaluate.DEPTH, None, pool
+            )
+            res = evaluate.run(sets["questions"], fn)
+            out["rerank_pool_sizes"][str(pool)] = {
+                k: res[k] for k in ("hit_at_1", "hit_at_5", "mrr_at_10", "ms_p50", "ms_p95")
+            }
+    print(json.dumps(out, indent=2))
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def cmd_bench(args) -> None:
@@ -122,8 +201,21 @@ def main(argv=None) -> None:
             s.add_argument("query")
             s.add_argument("-k", type=int, default=5)
             s.add_argument("--source", choices=["RBI", "SEBI"])
+            s.add_argument("--mode", choices=search.MODES, default="rerank")
+            s.add_argument("--pool", type=int, default=30, help="candidates taken from each search")
+            s.add_argument("--reranker", choices=["minilm", "overlap"], default="minilm")
         if name == "bench":
             s.add_argument("--out", help="also write the numbers to this JSON file")
+
+    e = sub.add_parser("eval", help="score the four search modes")
+    e.add_argument("--questions", default="eval/questions.jsonl")
+    e.add_argument("--questions-only", action="store_true", help="skip the ref_no and title sets")
+    e.add_argument("--embedder", choices=["bge", "hash"], default="bge")
+    e.add_argument("--reranker", choices=["minilm", "overlap"], default="minilm")
+    e.add_argument("--pool", type=int, default=30)
+    e.add_argument("--pools", type=int, nargs="*", default=[10, 20, 50])
+    e.add_argument("--out", help="also write the numbers to this JSON file")
+    e.set_defaults(func=cmd_eval)
 
     args = p.parse_args(argv)
     args.func(args)

@@ -1,0 +1,71 @@
+{"id": "q01", "kind": "entity", "question": "Can rural co-operative banks now appoint business correspondents?", "expect": ["rbi-13793"]}
+{"id": "q02", "kind": "entity", "question": "What standard procedure must a small finance bank follow to spot money mule accounts?", "expect": ["rbi-13764"]}
+{"id": "q03", "kind": "entity", "question": "What do payments banks have to do about accounts used as money mules?", "expect": ["rbi-13768"]}
+{"id": "q04", "kind": "entity", "question": "Do securitisation notes issued by NBFCs have to be held in demat form?", "expect": ["rbi-13755"]}
+{"id": "q05", "kind": "entity", "question": "Until what date can regional rural banks take FCNR(B) deposits without the interest rate ceiling?", "expect": ["rbi-13688"]}
+{"id": "q06", "kind": "entity", "question": "How must urban co-operative banks disclose the interest rates they pay on deposits?", "expect": ["rbi-13661"]}
+{"id": "q07", "kind": "entity", "question": "What changed for commercial banks on interest rates for rupee bulk deposits?", "expect": ["rbi-13656"]}
+{"id": "q08", "kind": "entity", "question": "Can an investor get a one-time RBI approval to buy shares in a local area bank?", "expect": ["rbi-13722"]}
+{"id": "q09", "kind": "entity", "question": "What conduct rules apply to recovery agents hired by housing finance companies?", "expect": ["rbi-13673", "rbi-13672"]}
+{"id": "q10", "kind": "entity", "question": "How should commercial banks value the REIT and InvIT units they hold?", "expect": ["rbi-13707"]}
+{"id": "q11", "kind": "entity", "question": "Which CRR and SLR rules apply to a local area bank once it is in the second schedule?", "expect": ["rbi-13697"]}
+{"id": "q12", "kind": "entity", "question": "Does an All India Financial Institution acting as a clearing member need a legal opinion?", "expect": ["rbi-13735"]}
+{"id": "q13", "kind": "entity", "question": "What are the limits on non-option derivative contracts for small finance banks?", "expect": ["rbi-13741"]}
+{"id": "q14", "kind": "entity", "question": "What is the large exposure framework for infrastructure debt fund NBFCs?", "expect": ["rbi-13679"]}
+{"id": "q15", "kind": "entity", "question": "What concentration risk rules will rural co-operative banks follow from April 2027?", "expect": ["rbi-13783", "rbi-13785"]}
+{"id": "q16", "kind": "plain", "question": "What happens to an FCNR(B) deposit under the swap scheme if the depositor dies during the lock-in?", "expect": ["rbi-13786"]}
+{"id": "q17", "kind": "plain", "question": "Which bank is now the lead bank for North East Delhi?", "expect": ["rbi-13781"]}
+{"id": "q18", "kind": "plain", "question": "What is the Bank Rate after the December 2026 monetary policy?", "expect": ["rbi-13777"]}
+{"id": "q19", "kind": "plain", "question": "At what rate can primary dealers borrow under the standing liquidity facility?", "expect": ["rbi-13776", "rbi-13726"]}
+{"id": "q20", "kind": "plain", "question": "What are the SDF and MSF rates after the December 2026 repo rate increase?", "expect": ["rbi-13775"]}
+{"id": "q21", "kind": "plain", "question": "How can a small finance bank become a universal bank?", "expect": ["rbi-13774"]}
+{"id": "q22", "kind": "plain", "question": "What share of its cash reserve requirement must a bank hold every single day?", "expect": ["rbi-13759", "rbi-13736"]}
+{"id": "q23", "kind": "plain", "question": "Which FEMA compounding applications can RBI regional offices now decide?", "expect": ["rbi-13745"]}
+{"id": "q24", "kind": "plain", "question": "Can banks sell non-deliverable rupee derivatives to non-residents for purposes other than hedging?", "expect": ["rbi-13739"]}
+{"id": "q25", "kind": "plain", "question": "How big is the foreign exchange risk reserve that dealers must keep on rupee derivative contracts?", "expect": ["rbi-13738", "rbi-13739", "rbi-13773"]}
+{"id": "q26", "kind": "plain", "question": "Can a user rebook a cancelled forex derivative contract with another dealer?", "expect": ["rbi-13737"]}
+{"id": "q27", "kind": "plain", "question": "Who in a bank may approve the internal guidelines for online Form A2 remittances?", "expect": ["rbi-13724"]}
+{"id": "q28", "kind": "plain", "question": "Who can track the rollout of cassette swaps in ATMs on behalf of a bank's board?", "expect": ["rbi-13717"]}
+{"id": "q29", "kind": "plain", "question": "Do banks still have to send RBI a yearly list of branches holding rupee accounts of non-resident banks?", "expect": ["rbi-13693"]}
+{"id": "q30", "kind": "plain", "question": "How often must lenders report the relief they gave in areas hit by natural calamities?", "expect": ["rbi-13692"]}
+{"id": "q31", "kind": "plain", "question": "Which bank is the lead bank for the new districts of Ladakh?", "expect": ["rbi-13675"]}
+{"id": "q32", "kind": "plain", "question": "How many old supervisory circulars did RBI repeal when it consolidated its directions?", "expect": ["rbi-13663"]}
+{"id": "q33", "kind": "plain", "question": "What must a bank do with a fake note that a customer hands over at the counter?", "expect": ["rbi-13662"]}
+{"id": "q34", "kind": "plain", "question": "Which advances against FCNR(B) deposits are left out of adjusted net bank credit for priority sector targets?", "expect": ["rbi-13674", "rbi-13698"]}
+{"id": "q35", "kind": "plain", "question": "How much net worth does a company need to run white label ATMs?", "expect": ["rbi-13762"]}
+{"id": "q36", "kind": "plain", "question": "Can I take out cash using my card at a shop's point of sale machine?", "expect": ["rbi-13761"]}
+{"id": "q37", "kind": "plain", "question": "How can a migrant worker with no bank account send money home?", "expect": ["rbi-13752"]}
+{"id": "q38", "kind": "plain", "question": "What does RBI expect from banks that use artificial intelligence models?", "expect": ["rbi-13782"]}
+{"id": "q39", "kind": "plain", "question": "What cyber security controls must non-bank payment system operators have?", "expect": ["rbi-13751"]}
+{"id": "q40", "kind": "plain", "question": "What standards must machines that sort banknotes meet?", "expect": ["rbi-13723"]}
+{"id": "q41", "kind": "plain", "question": "What should banks do to improve lending to scheduled castes and scheduled tribes?", "expect": ["rbi-13716"]}
+{"id": "q42", "kind": "plain", "question": "How long can a housing loan from a rural co-operative bank run, and is a moratorium allowed?", "expect": ["rbi-13784"]}
+{"id": "q43", "kind": "plain", "question": "How do commercial banks work out the capital they need for market risk?", "expect": ["rbi-13705"]}
+{"id": "q44", "kind": "plain", "question": "What is the credit valuation adjustment capital charge for banks?", "expect": ["rbi-13729"]}
+{"id": "q45", "kind": "plain", "question": "What are the duties of the chief compliance officer in a commercial bank?", "expect": ["rbi-13645"]}
+{"id": "q46", "kind": "plain", "question": "Which branches of a commercial bank must be covered by concurrent audit?", "expect": ["rbi-13644"]}
+{"id": "q47", "kind": "plain", "question": "Who is allowed to borrow and lend in the call money market?", "expect": ["rbi-13769"]}
+{"id": "q48", "kind": "plain", "question": "What are the rules for foreign investors buying Indian government bonds and corporate debt?", "expect": ["rbi-13779", "rbi-13778", "rbi-13780"]}
+{"id": "q49", "kind": "plain", "question": "What are the advertising rules for stock brokers and investment advisers?", "expect": ["sebi-106360"]}
+{"id": "q50", "kind": "plain", "question": "How do electronic gold receipts and vaulting services work?", "expect": ["sebi-106309"]}
+{"id": "q51", "kind": "plain", "question": "What do credit rating agencies have to report to SEBI from time to time?", "expect": ["sebi-106293"]}
+{"id": "q52", "kind": "plain", "question": "Do mutual fund companies have to publish what their senior staff are paid?", "expect": ["sebi-106292"]}
+{"id": "q53", "kind": "plain", "question": "What exit option do REIT unitholders get if they oppose a change of sponsor?", "expect": ["sebi-84390"]}
+{"id": "q54", "kind": "plain", "question": "What disaster recovery measures must stock exchanges and depositories take?", "expect": ["sebi-83903"]}
+{"id": "q55", "kind": "plain", "question": "Can foreign portfolio investors trade commodity derivatives on Indian exchanges?", "expect": ["sebi-105989"]}
+{"id": "q56", "kind": "plain", "question": "When does an index count as a significant index?", "expect": ["sebi-105853"]}
+{"id": "q57", "kind": "plain", "question": "What is the minimum initial margin in the commodity derivatives segment?", "expect": ["sebi-105799"]}
+{"id": "q58", "kind": "plain", "question": "How should intermediaries report under FATCA and CRS after the new Income-Tax Act?", "expect": ["sebi-105705"]}
+{"id": "q59", "kind": "plain", "question": "Who can certify that someone is an accredited investor?", "expect": ["sebi-105618"]}
+{"id": "q60", "kind": "plain", "question": "Can mutual fund schemes settle their cash market trades on a net basis?", "expect": ["sebi-105616"]}
+{"id": "q61", "kind": "plain", "question": "Up to what position can someone trade currency derivatives without showing underlying exposure?", "expect": ["sebi-105614"]}
+{"id": "q62", "kind": "plain", "question": "What is the cooling off period between offers for sale by a private listed InvIT?", "expect": ["sebi-105539"]}
+{"id": "q63", "kind": "plain", "question": "What is the new deadline for making investor websites and apps accessible to persons with disabilities?", "expect": ["sebi-105523"]}
+{"id": "q64", "kind": "plain", "question": "How often does a foreign portfolio investor's KYC have to be reviewed?", "expect": ["sebi-105504"]}
+{"id": "q65", "kind": "plain", "question": "Do research analysts need to keep call recordings with institutional clients?", "expect": ["sebi-105400"]}
+{"id": "q66", "kind": "plain", "question": "By when must debenture trustees move activities SEBI does not regulate into a separate unit?", "expect": ["sebi-105454"]}
+{"id": "q67", "kind": "plain", "question": "What is the KYC process for a non-resident Indian opening an account with a broker?", "expect": ["sebi-105603"]}
+{"id": "q68", "kind": "plain", "question": "Can depository receipts be issued on REIT units?", "expect": ["sebi-105558"]}
+{"id": "q69", "kind": "plain", "question": "How has client onboarding at KYC registration agencies been simplified?", "expect": ["sebi-105839"]}
+{"id": "q70", "kind": "plain", "question": "What technology governance rules apply to subsidiaries of stock exchanges and depositories?", "expect": ["sebi-99682"]}
+{"id": "q71", "kind": "plain", "question": "What unitholder approval is needed to turn a private listed InvIT into a public one?", "expect": ["sebi-84285"]}
