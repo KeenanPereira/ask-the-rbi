@@ -1,0 +1,50 @@
+{"id": "a01", "question": "When during the day may a commercial bank's recovery agent visit a borrower?", "expect": ["rbi-13665"], "fact": "0?8[:.]00|8 ?am"}
+{"id": "a02", "question": "How long must a rural co-operative bank keep recordings of its loan recovery calls?", "expect": ["rbi-13670"], "fact": "six months|6 months"}
+{"id": "a03", "question": "How quickly must a small finance bank update its public list of recovery agencies after a change?", "expect": ["rbi-13666"], "fact": "(seven|7) (calendar )?days"}
+{"id": "a04", "question": "Can a regional rural bank disable a borrower's mobile phone to recover a loan?", "expect": ["rbi-13668"], "fact": "financ"}
+{"id": "a05", "question": "From what date do the new loan recovery conduct rules apply to All India Financial Institutions?", "expect": ["rbi-13671"], "fact": "January 0?1, 2027|1 January 2027"}
+{"id": "a06", "question": "How large must the deposits of a credit co-operative society be before it can apply for an urban co-operative bank licence?", "expect": ["rbi-13772"], "fact": "10,?000 crore"}
+{"id": "a07", "question": "How many years must a credit society have existed to apply for an urban co-operative bank licence?", "expect": ["rbi-13772"], "fact": "\\b10\\b|\\bten\\b"}
+{"id": "a08", "question": "What is the most that one member may hold in a society applying to become an urban co-operative bank?", "expect": ["rbi-13772"], "fact": "\\b5 ?(per cent|percent|%)|five per"}
+{"id": "a09", "question": "What penal interest applied to CRR and SLR shortfalls after the October 2026 Bank Rate change?", "expect": ["rbi-13728"], "fact": "8\\.75|10\\.75"}
+{"id": "a10", "question": "What did the policy repo rate go up to in October 2026?", "expect": ["rbi-13727"], "fact": "5\\.50?\\b"}
+{"id": "a11", "question": "What is the CIMS return code for the non-resident deposits comprehensive single return?", "expect": ["rbi-13725"], "fact": "R012"}
+{"id": "a12", "question": "Which bank is the lead bank for the new Old Delhi district?", "expect": ["rbi-13746"], "fact": "Canara"}
+{"id": "a13", "question": "Which bank took over as lead bank for Northwest Delhi?", "expect": ["rbi-13746"], "fact": "Union Bank"}
+{"id": "a14", "question": "Under the Exim Bank credit line to the Maldives, how much of the contract must be supplied from India?", "expect": ["rbi-13712"], "fact": "\\b75\\b"}
+{"id": "a15", "question": "Is agency commission payable on exports under the Maldives line of credit?", "expect": ["rbi-13712"], "fact": "\\bno\\b|not"}
+{"id": "a16", "question": "Which group was added to the UAPA list of terrorist organisations in September 2026?", "expect": ["rbi-13713"], "fact": "Shahzad Bhatti"}
+{"id": "a17", "question": "In the 2026 export and import regulations under FEMA, what was the fifteen month period cut to?", "expect": ["rbi-13714"], "fact": "nine months|9 months"}
+{"id": "a18", "question": "Up to what inward remittance is a company exporting services treated as having filed the export declaration form?", "expect": ["rbi-13750"], "fact": "10 lakh"}
+{"id": "a19", "question": "How many old FEMA circulars were withdrawn in September 2026 because they no longer applied?", "expect": ["rbi-13696"], "fact": "seven|\\b7\\b"}
+{"id": "a20", "question": "Which novations of OTC derivative contracts do the new novation instructions cover?", "expect": ["rbi-13706"], "fact": "on or after|date of issue"}
+{"id": "a21", "question": "How should an All India Financial Institution value unquoted InvIT units?", "expect": ["rbi-13711"], "fact": "\\bNAV\\b|net asset value"}
+{"id": "a22", "question": "May an urban co-operative bank buy shares in the Indian Digital Payment Intelligence Corporation?", "expect": ["rbi-13691"], "fact": "membership|equity"}
+{"id": "a23", "question": "When does the interest rate relaxation on fresh FCNR(B) deposits end for rural co-operative banks?", "expect": ["rbi-13690"], "fact": "August 31, 2026|31 August 2026"}
+{"id": "a24", "question": "Until when are fresh FCNR(B) deposits at rural co-operative banks exempt from CRR and SLR?", "expect": ["rbi-13684"], "fact": "August 31, 2026|31 August 2026"}
+{"id": "a25", "question": "At what time each day must small finance banks publish their bulk deposit rates?", "expect": ["rbi-13657"], "fact": "10[:.](00|10)"}
+{"id": "a26", "question": "Where must a payments bank publish the interest rates it pays on deposits?", "expect": ["rbi-13659"], "fact": "website"}
+{"id": "a27", "question": "When do small finance banks stop giving the remuneration disclosure in their financial statements?", "expect": ["rbi-13655"], "fact": "April 0?1, 2027|1 April 2027"}
+{"id": "a28", "question": "What happened to the remuneration disclosure for payments banks?", "expect": ["rbi-13651"], "fact": "delet"}
+{"id": "a29", "question": "What is the minimum ticket size for securitisation notes under the rules for All India Financial Institutions?", "expect": ["rbi-13756"], "fact": "\\b1 crore"}
+{"id": "a30", "question": "In what form must securitisation notes be held under the small finance bank rules?", "expect": ["rbi-13754"], "fact": "demat"}
+{"id": "a31", "question": "Can an EMV chip card be processed from its magnetic stripe from the start?", "expect": ["rbi-13760"], "fact": "\\bnot?\\b"}
+{"id": "a32", "question": "Who bears the customer's loss if a card terminal does not follow the EMV chip and PIN rules?", "expect": ["rbi-13760"], "fact": "acquirer"}
+{"id": "a33", "question": "Which model must small finance banks use to value share-linked pay?", "expect": ["rbi-13654"], "fact": "Black.Scholes"}
+{"id": "a34", "question": "For which extra customers can rural co-operative banks now accept certified copies of KYC documents?", "expect": ["rbi-13704"], "fact": "foreign portfolio|FPI"}
+{"id": "a35", "question": "What minimum leverage ratio must a domestic systemically important bank keep?", "expect": ["rbi-13743"], "fact": "\\b4 ?(per cent|percent|%)"}
+{"id": "a36", "question": "When do the new operational risk capital requirements for commercial banks take effect?", "expect": ["rbi-13744"], "fact": "April 0?1, 2027|1 April 2027"}
+{"id": "a37", "question": "How many hours a day must a business correspondent banking outlet of a commercial bank stay open?", "expect": ["rbi-13787"], "fact": "four|\\b4\\b"}
+{"id": "a38", "question": "What share of votes must approve a fresh issue of depository receipts on InvIT units?", "expect": ["sebi-105557"], "fact": "\\b75\\b"}
+{"id": "a39", "question": "Within how many working days must the stock exchange decide on in-principle approval for InvIT depository receipts?", "expect": ["sebi-105557"], "fact": "\\b15\\b|fifteen"}
+{"id": "a40", "question": "What risk weight does a payments bank apply to its trade exposure as a clearing member of a qualifying central counterparty?", "expect": ["rbi-13734"], "fact": "\\b2 ?(per cent|percent|%)|two per"}
+{"id": "n01", "question": "How much of my bank deposit is covered by deposit insurance if the bank fails?", "expect": []}
+{"id": "n02", "question": "What GST rate applies to credit card annual fees?", "expect": []}
+{"id": "n03", "question": "What is the interest rate on the employees' provident fund this year?", "expect": []}
+{"id": "n04", "question": "What is the most a bank can lend against gold jewellery as a share of its value?", "expect": []}
+{"id": "n05", "question": "What is the daily transaction limit on UPI payments between two people?", "expect": []}
+{"id": "n06", "question": "How long is the free-look period on a new health insurance policy?", "expect": []}
+{"id": "n07", "question": "What tax is deducted when someone sells cryptocurrency in India?", "expect": []}
+{"id": "n08", "question": "What is the interest rate on Sovereign Gold Bonds and when can they be redeemed?", "expect": []}
+{"id": "n09", "question": "What rent can a bank charge each year for a safe deposit locker?", "expect": []}
+{"id": "n10", "question": "What lock-in applies to shares given to anchor investors in an IPO?", "expect": []}
