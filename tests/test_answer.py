@@ -100,3 +100,8 @@ def test_extract_is_the_window_that_holds_the_answer():
 def test_windows_cover_every_word():
     words = [str(i) for i in range(233)]
     assert {w for win in A.windows(" ".join(words)) for w in win.split()} == set(words)
+
+
+def test_contact_details_are_dropped_and_figures_are_kept():
+    text = "Limit 20,000 Crore by 30 June 2026. Tel. No. 000-00000000 Email: someone@example.test"
+    assert A.drop_contacts(text).split() == "Limit 20,000 Crore by 30 June 2026. Email:".split()

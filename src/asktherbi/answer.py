@@ -87,6 +87,14 @@ def prefer_named_entity(question: str, hits: list[dict]) -> list[dict]:
     return [h for h in hits if not entities(h["title"]) or asked & entities(h["title"])]
 
 
+_CONTACT = re.compile(r"\S+@\S+|(?:Tel(?:ephone)?|Phone|Ph|Fax|Mobile)\b\.?\s*(?:No)?\.?\s*:?\s*[+\d][\d\s/()-]{6,}\d", re.I)
+
+
+def drop_contacts(text: str) -> str:
+    """Officials sign circulars with an email and a phone number. An answer never needs them."""
+    return _CONTACT.sub("", text)
+
+
 def windows(text: str, size: int = WINDOW_WORDS, step: int = STEP_WORDS) -> list[str]:
     words = text.split()
     if len(words) <= size:
@@ -102,7 +110,7 @@ def extracts(question: str, hits: list[dict], reranker: Reranker, n: int = EXTRA
     """
     out = []
     for hit in hits[:n]:
-        cands = windows(hit["text"])
+        cands = windows(drop_contacts(hit["text"]))
         scores = reranker.score(question, [f"{hit['title']}\n{c}" for c in cands])
         out.append({**hit, "extract": cands[max(range(len(cands)), key=lambda i: scores[i])]})
     return out

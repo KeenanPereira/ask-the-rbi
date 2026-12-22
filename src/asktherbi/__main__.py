@@ -1,4 +1,4 @@
-"""Command line: python -m asktherbi {fetch,load,stats,search,bench,eval}"""
+"""Command line: python -m asktherbi {fetch,load,stats,search,bench,eval,ask,answers,gate,update,manifest}"""
 from __future__ import annotations
 
 import argparse
@@ -180,6 +180,71 @@ def cmd_bench(args) -> None:
         Path(args.out).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def cmd_ask(args) -> None:
+    from .answer import answer
+    from .llm import ChatLLM
+
+    with db.connect() as conn:
+        res = answer(conn, args.question, _embedder("bge"), _reranker("minilm"), ChatLLM())
+    print(res.answer)
+    if res.citation:
+        c = res.citation
+        print(f"Source: {c['source']} {c['ref_no']} ({c['issued_on']}) {c['title']}\n{c['url']}\n> {c['extract']}")
+    print(f"[{res.timing['total_s']} s{', refused: ' + res.reason if res.reason else ''}]")
+
+
+def cmd_answers(args) -> None:
+    """Ask the 50 questions and save every reply. Carries on from a stopped run."""
+    from . import score_answers
+    from .answer import load_threshold
+    from .llm import ChatLLM
+
+    qs = evaluate.read_questions(Path(args.questions))[: args.limit]
+    with db.connect() as conn:
+        n = score_answers.run(conn, _embedder("bge"), _reranker("minilm"), ChatLLM(), qs, Path(args.out), load_threshold())
+    print(json.dumps({"asked": n, "saved_to": args.out}))
+
+
+def cmd_gate(args) -> None:
+    """Score the saved replies. Exit 1 if either score is under its floor."""
+    from . import score_answers
+    from .answer import load_threshold
+
+    out = score_answers.score(
+        evaluate.read_questions(score_answers.QUESTIONS), evaluate.read_questions(score_answers.SAVED), load_threshold())
+    print(json.dumps(out, indent=2))
+    if args.out:
+        Path(args.out).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if out["right_answer_right_circular"] < args.min_right or out["refused_when_it_should"] < args.min_refused:
+        sys.exit(f"below the floor: {args.min_right} right answers, {args.min_refused} right refusals")
+
+
+def cmd_manifest(args) -> None:
+    from . import update
+
+    rows = {d.id: update.entry(d) for d in read_jsonl(RAW)}
+    update.write_manifest(rows)
+    print(json.dumps({"circulars": len(rows), "to": str(update.MANIFEST)}))
+
+
+def cmd_update(args) -> None:
+    from . import update
+    from .fetch import PoliteClient
+
+    held = update.read_manifest()
+    docs = update.fetch_new(PoliteClient(Path("data/cache"), delay=args.delay), held)
+    stats = {}
+    if docs:
+        embedder = _embedder("bge")
+        with db.connect() as conn:
+            db.create_schema(conn, embedder.dim)
+            stats = db.load_circulars(conn, docs, embedder)
+        update.write_manifest(held | {d.id: update.entry(d) for d in docs})
+        if RAW.exists():  # keep the local copy in step
+            write_jsonl(RAW, list(read_jsonl(RAW)) + [d for d in docs if d.id not in held])
+    print(json.dumps({"new_circulars": len(docs), "titles": [d.title for d in docs], "load": stats}, indent=2, ensure_ascii=False))
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="asktherbi")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -216,6 +281,28 @@ def main(argv=None) -> None:
     e.add_argument("--pools", type=int, nargs="*", default=[10, 20, 50])
     e.add_argument("--out", help="also write the numbers to this JSON file")
     e.set_defaults(func=cmd_eval)
+
+    a = sub.add_parser("ask", help="answer one question with the circular cited, or refuse")
+    a.add_argument("question")
+    a.set_defaults(func=cmd_ask)
+
+    a = sub.add_parser("answers", help="ask the 50 test questions and save the replies (needs an LLM)")
+    a.add_argument("--questions", default="eval/answer_questions.jsonl")
+    a.add_argument("--out", default="results/answers.jsonl")
+    a.add_argument("--limit", type=int)
+    a.set_defaults(func=cmd_answers)
+
+    a = sub.add_parser("gate", help="score the saved replies and fail under a floor (no LLM)")
+    a.add_argument("--min-right", type=int, default=0)
+    a.add_argument("--min-refused", type=int, default=0)
+    a.add_argument("--out")
+    a.set_defaults(func=cmd_gate)
+
+    a = sub.add_parser("update", help="load RBI notifications newer than the manifest")
+    a.add_argument("--delay", type=float, default=2.0)
+    a.set_defaults(func=cmd_update)
+
+    sub.add_parser("manifest", help="rebuild data/manifest.jsonl from data/raw/").set_defaults(func=cmd_manifest)
 
     args = p.parse_args(argv)
     args.func(args)
