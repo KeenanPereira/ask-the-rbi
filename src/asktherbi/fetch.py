@@ -23,7 +23,7 @@ import httpx
 from .models import Circular
 from .parse import parse_rbi_notification, parse_sebi_listing, parse_sebi_page, pdf_to_text
 
-USER_AGENT = "ask-the-rbi/0.1 (personal research project; github.com/KeenanPereira/ask-the-rbi)"
+USER_AGENT = "circular-fetcher/1.0 (one request at a time; public notices only)"
 RBI_RSS = "https://www.rbi.org.in/notifications_rss.xml"
 RBI_PAGE = "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id={id}&Mode=0"
 SEBI_LISTING = "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0"
