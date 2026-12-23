@@ -57,7 +57,7 @@ flowchart LR
 - **The LLM** gets three 80-word extracts and returns a short answer, or "not found".
 - **Code writes the citation, not the LLM.** It looks for the extract that holds every number and at least half the words of the answer. If there is none, the answer is thrown away.
 - **It refuses** for three reasons: weak search match, the model says "not found", or no extract backs the answer.
-- **A weekly GitHub Action** fetches RBI notifications newer than the last one seen and records them in [`data/manifest.jsonl`](data/manifest.jsonl). SEBI is not updated weekly.
+- **A weekly GitHub Action** fetches RBI notifications newer than the last one seen and records them in [`data/manifest.jsonl`](data/manifest.jsonl). Its first run, on 23 Dec 2026, added 12. The job loads them into a temporary database to prove they parse; `python -m asktherbi update` brings your own database up to date. SEBI is not updated weekly.
 - **CI** replays the 50 saved replies through today's checks on every push and fails if the scores fall.
 
 ## Run it
