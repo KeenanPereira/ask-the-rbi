@@ -50,3 +50,9 @@ def test_manifest_round_trip_and_repeat_load(tmp_path, conn):
     db.create_schema(conn, emb.dim)
     assert db.load_circulars(conn, docs, emb)["loaded"] == 1
     assert db.load_circulars(conn, docs, emb)["skipped"] == 1
+
+
+def test_the_database_decides_what_is_new_and_the_manifest_only_when_it_is_empty():
+    manifest = {"rbi-103": {}, "sebi-9": {}}
+    assert update.already_held(["rbi-101", "sebi-9"], manifest) == {"rbi-101": {}}
+    assert update.already_held([], manifest) == manifest

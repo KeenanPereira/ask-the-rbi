@@ -231,15 +231,18 @@ def cmd_update(args) -> None:
     from . import update
     from .fetch import PoliteClient
 
-    held = update.read_manifest()
+    manifest = update.read_manifest()
+    embedder = _embedder("bge")
+    with db.connect() as conn:
+        db.create_schema(conn, embedder.dim)
+        in_database = [r[0] for r in conn.execute("SELECT id FROM documents")]
+    held = update.already_held(in_database, manifest)
     docs = update.fetch_new(PoliteClient(Path("data/cache"), delay=args.delay), held)
     stats = {}
     if docs:
-        embedder = _embedder("bge")
         with db.connect() as conn:
-            db.create_schema(conn, embedder.dim)
             stats = db.load_circulars(conn, docs, embedder)
-        update.write_manifest(held | {d.id: update.entry(d) for d in docs})
+        update.write_manifest(manifest | {d.id: update.entry(d) for d in docs})
         if RAW.exists():  # keep the local copy in step
             write_jsonl(RAW, list(read_jsonl(RAW)) + [d for d in docs if d.id not in held])
     print(json.dumps({"new_circulars": len(docs), "titles": [d.title for d in docs], "load": stats}, indent=2, ensure_ascii=False))

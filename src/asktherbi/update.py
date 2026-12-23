@@ -41,6 +41,17 @@ def newest_held(ids: Iterable[str]) -> int:
     return max((int(i.split("-")[1]) for i in ids if i.startswith("rbi-")), default=0)
 
 
+def already_held(in_database: Iterable[str], manifest: dict[str, dict]) -> dict[str, dict]:
+    """What this database already has. The manifest stands in when the database is empty.
+
+    GitHub commits a longer manifest every week. A PC that pulls it does not have those
+    circulars yet, so its own database decides what is new. The weekly job starts with
+    an empty database, so there the manifest decides.
+    """
+    ids = [i for i in in_database if i.startswith("rbi-")]
+    return {i: {} for i in ids} if ids else manifest
+
+
 def fetch_new(client, held: dict[str, dict], cap: int = MAX_NEW) -> list[Circular]:
     """New notifications, oldest first. Raises if the feed cannot be read, so a block is loud."""
     rss = client.get(RBI_RSS, ".xml", use_cache=False)
