@@ -48,3 +48,5 @@ jobs:
           python -m asktherbi bench
           python -m asktherbi search "who monitors cassette swaps in ATMs" --mode hybrid
           python -m asktherbi search "who monitors cassette swaps in ATMs" --mode rerank -k 3
+      - name: Quality gate - replay the saved answers through today's checks
+        run: python -m asktherbi gate --min-right 30 --min-refused 10
