@@ -103,3 +103,63 @@ What was chosen at each step, what was turned down, and why. Newest part last.
 - Hybrid matters most as the reranker's feeder. Reranking vector-only candidates scored 88.7%; reranking hybrid candidates scored 94.4%. A reranker cannot promote a passage it was never shown.
 - Reranking 10, 20, 30 or 50 candidates gave the same scores on these questions, at 1.7 s, 2.5 s, 3.2 s and 6.1 s. The default stays at 30 until a held-out question set says a smaller list is safe. That is a part 5 decision (speed and cost).
 - Merging is not free. For reference numbers the keyword half alone is better (99.3%) than the merged list (87.8%). Good to know before claiming "hybrid always wins".
+
+## Part 3: answer with the circular cited, or refuse (22 Dec 2026)
+
+**The model never writes the citation.**
+- The LLM returns two things: did the extracts answer the question, and one short answer. The circular's number, date and link are copied from the database. A made-up reference number is not possible.
+- First version asked the model which extract (1, 2 or 3) it used. On the first two development questions Phi-3 mini gave the right answer and the wrong extract number both times. So the code now works it out: the cited extract must hold every number in the answer and at least half of its words. A tie goes to the extract that search ranked higher.
+- This is the main lesson of the build: give a small model only the part that code cannot do.
+
+**Three gates before anything is shown.**
+- Score gate: if the best passage scores under a cut, refuse without calling the LLM. It costs nothing and takes seconds.
+- The model's own "not found".
+- Evidence check: an answer that no extract backs is dropped.
+- A wrong answer about a rule costs a compliance team more than "I don't know", so every gate fails towards refusing.
+
+**The score cut (-2.4) was picked on development questions.**
+- 71 answerable questions from part 2 and 10 that nothing covers. The cut keeps 69 of 71 and stops 10 of 10. `eval/calibrate.py` picks it, and does not read the 50 scored questions.
+
+**A rule for the kind of bank.**
+- RBI issues one rule many times over, once per kind of bank, in almost the same words. If the question names one kind and a hit's title does too, circulars for other kinds are dropped.
+- On the development questions this took right-circular-first from 94.4% to 97.2% (two questions moved up, none moved down).
+- Turned down: asking an LLM to work out the bank type. A list of nine patterns does it in microseconds and can be tested.
+
+**80-word extracts, not whole passages.**
+- Search returns 180 to 210 word passages. The reranker then picks the best 80-word stretch of each, so the prompt is about 600 to 700 tokens. On a CPU, reading the prompt is most of the wait.
+- The risk: an answer that needs text on both sides of the cut is lost.
+
+**Four threads, not eight.**
+- The laptop was running other programs. With 8 threads llama.cpp wrote 0.3 tokens a second; with 4, 6.0. The threads wait for each other, so one slow thread holds up all of them.
+
+## Part 4: the 50-question test
+
+**Written first, run once.**
+- 40 questions with an answer, 10 without. None of the 40 uses a circular that the part 2 questions used. The set was committed before the answer step, and the code was frozen in a commit before the run.
+- Each answerable question has the right circular and a fact the answer must contain. `eval/build_answer_set.py` checks that the fact really is in that circular.
+- Of the 10 with no answer, two are near misses on purpose: a circular mentions deposit insurance and one mentions UPI limits, but neither answers the question asked.
+- Limit: Claude wrote the questions after reading the circulars, so they are easier than a stranger's.
+
+**A right answer needs both.** The right circular cited, and the fact in the answer. Citing the right circular with a wrong or empty answer does not count.
+
+**What came out (23 Dec 2026).**
+- 30 of 40 right, 10 of 10 refused. The run was done in two sittings (16 questions on 22 Dec, 34 on 23 Dec) with the same code and model.
+- The failures were read afterwards and nothing was changed to fix them. Fixing the code on these questions would turn the test into practice material. The clear next step is the "found" flag: twice Phi-3 answered "not permitted" correctly and still set it to false. That fix needs new questions to be judged fairly.
+- Question a24 was double-checked because the model's date looked plausible. The circular replaces 30 September with 31 August, so the model quoted the old date. An evidence check on words and numbers cannot catch this: the old date is in the circular too.
+- Keyword search alone put the right circular on top for 33 of 40, search with reranking for 37. The tool's gain is the written answer and the refusals, not a big jump in finding the circular.
+
+## Part 5: API, CI gate, weekly update
+
+**CI replays saved answers instead of calling an LLM.**
+- `results/answers.jsonl` holds each question's score, the extracts shown and the model's raw reply. CI puts them through today's checks and fails if the scores drop under a floor. No key, no cost, a few seconds.
+- What it catches: a change to the gates, the evidence check or the threshold. What it does not: a change to search or to the prompt. Those need the full run on a PC, because the full set of circulars is not in the repository.
+
+**Weekly update by id, with a manifest.**
+- RBI notification ids only go up, so "new" means above the highest id in `data/manifest.jsonl` (metadata and a hash, no text). Running it twice adds nothing.
+- The first real run (23 Dec 2026) loaded 12 new notifications (270 passages). The second added none.
+- That run showed a flaw. GitHub commits a longer manifest each week, so a PC that pulled it would think it already held circulars its own database had never loaded. Now the database decides what is new, and the manifest only does so when the database is empty, as it is in the GitHub job.
+- If the RBI feed does not answer, the job fails loudly. A quiet "nothing new" would hide a block.
+
+**One question at a time in the API.** The models already use every core, so two at once would only make both slower. If the LLM is down the API returns 503. It never guesses.
+
+**Percentiles use the nearest rank.** A live check of `/stats` with two requests showed a 95th percentile below the median, because the position was rounded down. It is now rounded up, with a test. The timings in `results/part-2.json` were made with the old rounding, which moves them by one position at most.
