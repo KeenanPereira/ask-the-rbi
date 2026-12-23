@@ -6,6 +6,7 @@ if the r-th passage returned comes from one of the circulars listed in `expect`.
 from __future__ import annotations
 
 import json
+import math
 import statistics
 import time
 from pathlib import Path
@@ -42,8 +43,9 @@ def summarise(ranks: Sequence[int | None]) -> dict:
 
 
 def percentile(values: Sequence[float], p: float) -> float:
+    """Nearest rank: the smallest value that at least a share `p` of the values do not exceed."""
     s = sorted(values)
-    return s[int(p * (len(s) - 1))]
+    return s[max(math.ceil(p * len(s)), 1) - 1]
 
 
 def run(questions: Sequence[dict], search_fn: Callable[[str], list[dict]]) -> dict:

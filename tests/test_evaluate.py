@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from asktherbi import evaluate
+from asktherbi.evaluate import percentile
 
 QUESTIONS = Path(__file__).resolve().parent.parent / "eval" / "questions.jsonl"
 
@@ -48,3 +49,9 @@ def test_the_question_file_is_well_formed():
         assert q["kind"] in {"plain", "entity"}
         assert q["question"].endswith("?") and len(q["question"]) > 15
         assert q["expect"] and all(e.startswith(("rbi-", "sebi-")) for e in q["expect"])
+
+
+def test_percentile_is_never_below_the_median():
+    assert percentile([2.0, 33.0], 0.95) == 33.0
+    assert percentile(list(range(1, 101)), 0.95) == 95
+    assert percentile([7.0], 0.95) == 7.0
